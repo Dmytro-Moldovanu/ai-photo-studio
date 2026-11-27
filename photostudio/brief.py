@@ -26,5 +26,6 @@ class PhotoBrief(BaseModel):
 
 
 class ImageRequest(PhotoBrief):
+    realism: bool = False
     steps: Literal[25, 50] = 25
     seed: Annotated[int, Field(strict=True, ge=0, le=4294967295)] | None = None

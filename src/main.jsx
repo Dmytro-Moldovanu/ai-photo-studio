@@ -25,6 +25,7 @@ function Studio() {
     try {
       const payload = { scene, lighting: fields.get('lighting') };
       if (generate) {
+        payload.realism = fields.has('realism');
         payload.steps = Number(fields.get('steps'));
         const seed = fields.get('seed');
         if (seed !== '') payload.seed = Number(seed);
@@ -62,6 +63,7 @@ function Studio() {
         <option value="25">Стандартний · 25 кроків</option>
         <option value="50">Детальний · 50 кроків</option>
       </select></label>
+      <label style={{display: 'block'}}><input type="checkbox" name="realism" /> Фотореалізм</label>
       <label>Seed для порівняння (необов’язково)
         <input type="number" name="seed" min="0" max="4294967295" step="1" placeholder="Випадковий" />
       </label>

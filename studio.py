@@ -19,7 +19,7 @@ def create_app(generator=None) -> FastAPI:
               responses={200: {"content": {"image/png": {}}}})
     def generate_photo(brief: ImageRequest):
         try:
-            image = generator.generate(brief.prompt(), steps=brief.steps, seed=brief.seed)
+            image = generator.generate(brief.prompt(), steps=brief.steps, seed=brief.seed, realism=brief.realism)
         except GenerationUnavailable as exc:
             raise HTTPException(503, str(exc)) from exc
         except GenerationBusy as exc:

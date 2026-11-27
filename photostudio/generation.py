@@ -35,7 +35,9 @@ class SdxlGenerator:
             use_safetensors=True,
         ).to("cuda")
 
-    def generate(self, prompt: str, *, steps: int = 25, seed: int | None = None) -> bytes:
+    def generate(
+        self, prompt: str, *, steps: int = 25, seed: int | None = None, realism: bool = False
+    ) -> bytes:
         if not self._lock.acquire(blocking=False):
             raise GenerationBusy("Вже генерується інше фото. Спробуй після завершення.")
         try:
@@ -46,8 +48,13 @@ class SdxlGenerator:
                 import torch
 
                 random_generator = torch.Generator(device="cuda").manual_seed(seed)
+            if realism:
+                prompt += " Natural textures, realistic proportions, consistent perspective."
             image = self._pipeline(
-                prompt=prompt, num_inference_steps=steps, generator=random_generator
+                prompt=prompt,
+                negative_prompt="fused parts, disconnected parts, warped geometry, CGI render" if realism else None,
+                num_inference_steps=steps,
+                generator=random_generator,
             ).images[0]
             output = BytesIO()
             image.save(output, format="PNG")
