@@ -1,21 +1,35 @@
-from typing import Annotated, Literal
+from pathlib import Path
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException, Response
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, StringConstraints
+
+from photostudio.brief import PhotoBrief
+from photostudio.generation import GenerationBusy, GenerationUnavailable, SdxlGenerator
 
 
-class PhotoBrief(BaseModel):
-    scene: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=800)]
-    lighting: Literal["Денне світло", "Золота година", "Студійне світло"]
+def create_app(generator=None) -> FastAPI:
+    app = FastAPI(title="AI Photo Studio")
+    generator = generator if generator is not None else SdxlGenerator()
+
+    @app.post("/api/brief")
+    def prepare_brief(brief: PhotoBrief):
+        return {"description": f"{brief.scene}\nОсвітлення: {brief.lighting.value}."}
+
+    @app.post("/api/images", response_class=Response,
+              responses={200: {"content": {"image/png": {}}}})
+    def generate_photo(brief: PhotoBrief):
+        try:
+            image = generator.generate(brief.prompt())
+        except GenerationUnavailable as exc:
+            raise HTTPException(503, str(exc)) from exc
+        except GenerationBusy as exc:
+            raise HTTPException(409, str(exc)) from exc
+        return Response(content=image, media_type="image/png")
+
+    dist = Path(__file__).resolve().parent / "dist"
+    if dist.is_dir():
+        app.mount("/", StaticFiles(directory=dist, html=True), name="studio")
+    return app
 
 
-app = FastAPI(title="AI Photo Studio")
-
-
-@app.post("/api/brief")
-def prepare_brief(brief: PhotoBrief):
-    return {"description": f"{brief.scene}\nОсвітлення: {brief.lighting}."}
-
-
-app.mount("/", StaticFiles(directory="dist", html=True), name="studio")
+app = create_app()

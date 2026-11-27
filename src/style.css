@@ -9,3 +9,5 @@ textarea, select { background: white; border: 1px solid #9baba5; }
 textarea { resize: vertical; }
 button { cursor: pointer; background: #244c40; color: white; border: 0; }
 output { display: block; margin-top: 1.5rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+figure { margin: 1.5rem 0; }
+figure img { display: block; max-width: 100%; margin-bottom: .75rem; }

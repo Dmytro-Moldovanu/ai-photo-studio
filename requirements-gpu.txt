@@ -1,0 +1,6 @@
+-r requirements.txt
+# Install CUDA-enabled PyTorch separately before installing this file.
+diffusers>=0.35,<0.39
+transformers>=4.49,<5
+accelerate>=1,<2
+safetensors>=0.5,<1
