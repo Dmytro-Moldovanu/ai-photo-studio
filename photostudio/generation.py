@@ -35,13 +35,20 @@ class SdxlGenerator:
             use_safetensors=True,
         ).to("cuda")
 
-    def generate(self, prompt: str) -> bytes:
+    def generate(self, prompt: str, *, steps: int = 25, seed: int | None = None) -> bytes:
         if not self._lock.acquire(blocking=False):
             raise GenerationBusy("Вже генерується інше фото. Спробуй після завершення.")
         try:
             if self._pipeline is None:
                 self._pipeline = self._load()
-            image = self._pipeline(prompt=prompt, num_inference_steps=25).images[0]
+            random_generator = None
+            if seed is not None:
+                import torch
+
+                random_generator = torch.Generator(device="cuda").manual_seed(seed)
+            image = self._pipeline(
+                prompt=prompt, num_inference_steps=steps, generator=random_generator
+            ).images[0]
             output = BytesIO()
             image.save(output, format="PNG")
             return output.getvalue()

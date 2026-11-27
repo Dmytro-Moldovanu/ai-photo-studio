@@ -21,10 +21,18 @@ class StudioTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.headers["content-type"], "image/png")
         self.assertEqual(response.content, b"png-fixture")
-        self.generator.generate.assert_called_once_with("Photograph of a bicycle, warm golden hour light.")
+        self.generator.generate.assert_called_once_with("Photograph of a bicycle, warm golden hour light.", steps=25, seed=None)
+
+    def test_detailed_mode_accepts_fixed_seed(self):
+        self.generator.generate.return_value = b"png"
+        response = self.client.post("/api/images", json=self.payload | {"steps": 50, "seed": 0})
+        self.assertEqual(response.status_code, 200)
+        self.generator.generate.assert_called_once_with(
+            "Photograph of a bicycle, warm golden hour light.", steps=50, seed=0
+        )
 
     def test_invalid_requests_do_not_start_generation(self):
-        for change in [{"scene": " "}, {"lighting": "unknown"}, {"scene": "a" * 801}]:
+        for change in [{"scene": " "}, {"lighting": "unknown"}, {"scene": "a" * 801}, {"steps": 500}, {"seed": -1}]:
             with self.subTest(change=change):
                 response = self.client.post("/api/images", json=self.payload | change)
                 self.assertEqual(response.status_code, 422)
@@ -54,6 +62,18 @@ class GeneratorTests(unittest.TestCase):
             for prompt in ["second", "third"]:
                 self.assertEqual(generator.generate(prompt), b"PNG")
             self.assertEqual(load.call_count, 2)
+
+    def test_detailed_mode_passes_seed_and_step_count_to_pipeline(self):
+        generator = SdxlGenerator()
+        torch = Mock()
+        pipeline = Mock(return_value=SimpleNamespace(images=[Mock()]))
+        with patch.dict("sys.modules", {"torch": torch}), patch.object(generator, "_load", return_value=pipeline):
+            generator.generate("bicycle", steps=50, seed=42)
+        torch.Generator.return_value.manual_seed.assert_called_once_with(42)
+        pipeline.assert_called_once_with(
+            prompt="bicycle", num_inference_steps=50,
+            generator=torch.Generator.return_value.manual_seed.return_value,
+        )
 
     def test_overlapping_request_is_rejected(self):
         generator = SdxlGenerator()

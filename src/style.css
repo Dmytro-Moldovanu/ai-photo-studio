@@ -4,7 +4,7 @@ article { width: min(38rem, 92%); margin: 9vh auto; }
 h1 { font: 500 clamp(2.6rem, 8vw, 4.3rem)/1.1 Georgia, serif; letter-spacing: -.045em; }
 form, label { display: grid; gap: .45rem; }
 form { gap: 1.35rem; }
-textarea, select, button { padding: .85rem; border-radius: .45rem; font: inherit; }
+textarea, input, select, button { padding: .85rem; border-radius: .45rem; font: inherit; }
 textarea, select { background: white; border: 1px solid #9baba5; }
 textarea { resize: vertical; }
 button { cursor: pointer; background: #244c40; color: white; border: 0; }

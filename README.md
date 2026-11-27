@@ -38,3 +38,14 @@ Run `python -m pip install -r requirements-test.txt` and `python -m unittest dis
 ## Model
 
 [SDXL Base 1.0 model card](https://huggingface.co/stabilityai/stable-diffusion-xl-base-1.0) · [Open RAIL++ license and use restrictions](https://huggingface.co/stabilityai/stable-diffusion-xl-base-1.0/blob/main/LICENSE.md). Model use is subject to these terms. Weights are downloaded separately.
+
+
+## Generation benchmark
+
+Manual warm benchmark on 2026-11-27, Windows, RTX 4060 Ti 16 GB, SDXL Base 1.0, FP16, 25 steps. The user timed from clicking Generate to seeing the new image, with the pipeline already loaded. The scene was an espresso cup on a cafe windowsill with daylight lighting.
+
+| Mode | Runs (seconds, hand timed) | Median |
+| --- | --- | --- |
+| Standard, 25 steps | 10, 10, 10 | 10 s |
+
+Detailed mode uses 50 steps with the same model and scheduler. To compare, enter the same prompt, lighting and seed in both modes. An empty seed generates random variations. The 50-step timing and visual improvement have yet to be measured.

@@ -1,7 +1,7 @@
 from enum import Enum
-from typing import Annotated
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, StringConstraints
+from pydantic import BaseModel, Field, StringConstraints
 
 
 class Lighting(str, Enum):
@@ -23,3 +23,8 @@ class PhotoBrief(BaseModel):
 
     def prompt(self) -> str:
         return f"Photograph of {self.scene}, {LIGHTING_PROMPTS[self.lighting]}."
+
+
+class ImageRequest(PhotoBrief):
+    steps: Literal[25, 50] = 25
+    seed: Annotated[int, Field(strict=True, ge=0, le=4294967295)] | None = None

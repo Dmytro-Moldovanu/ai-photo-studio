@@ -23,10 +23,16 @@ function Studio() {
     setBusy(true);
     setResult('');
     try {
+      const payload = { scene, lighting: fields.get('lighting') };
+      if (generate) {
+        payload.steps = Number(fields.get('steps'));
+        const seed = fields.get('seed');
+        if (seed !== '') payload.seed = Number(seed);
+      }
       const response = await fetch(generate ? '/api/images' : '/api/brief', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ scene, lighting: fields.get('lighting') }),
+        body: JSON.stringify(payload),
       });
       if (!response.ok) {
         const error = await response.json();
@@ -52,6 +58,13 @@ function Studio() {
       <label>Освітлення<select name="lighting">
         <option>Денне світло</option><option>Золота година</option><option>Студійне світло</option>
       </select></label>
+      <label>Режим генерації<select name="steps">
+        <option value="25">Стандартний · 25 кроків</option>
+        <option value="50">Детальний · 50 кроків</option>
+      </select></label>
+      <label>Seed для порівняння (необов’язково)
+        <input type="number" name="seed" min="0" max="4294967295" step="1" placeholder="Випадковий" />
+      </label>
       <button disabled={busy}>Підготувати опис</button>
       <button disabled={busy} value="generate">Згенерувати фото</button>
     </form>

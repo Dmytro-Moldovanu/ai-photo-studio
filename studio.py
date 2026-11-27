@@ -3,7 +3,7 @@ from pathlib import Path
 from fastapi import FastAPI, HTTPException, Response
 from fastapi.staticfiles import StaticFiles
 
-from photostudio.brief import PhotoBrief
+from photostudio.brief import ImageRequest, PhotoBrief
 from photostudio.generation import GenerationBusy, GenerationUnavailable, SdxlGenerator
 
 
@@ -17,9 +17,9 @@ def create_app(generator=None) -> FastAPI:
 
     @app.post("/api/images", response_class=Response,
               responses={200: {"content": {"image/png": {}}}})
-    def generate_photo(brief: PhotoBrief):
+    def generate_photo(brief: ImageRequest):
         try:
-            image = generator.generate(brief.prompt())
+            image = generator.generate(brief.prompt(), steps=brief.steps, seed=brief.seed)
         except GenerationUnavailable as exc:
             raise HTTPException(503, str(exc)) from exc
         except GenerationBusy as exc:
