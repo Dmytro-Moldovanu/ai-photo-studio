@@ -1,4 +1,5 @@
 import logging
+import os
 from io import BytesIO
 from threading import Lock
 
@@ -29,7 +30,7 @@ class SdxlGenerator:
         if not torch.cuda.is_available():
             raise GenerationUnavailable("Для генерації запусти застосунок на ПК з NVIDIA CUDA.")
         return StableDiffusionXLPipeline.from_pretrained(
-            "stabilityai/stable-diffusion-xl-base-1.0",
+            os.environ.get("PHOTO_STUDIO_MODEL", "stabilityai/stable-diffusion-xl-base-1.0"),
             torch_dtype=torch.float16,
             variant="fp16",
             use_safetensors=True,
